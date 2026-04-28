@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.edu.zust.se.dao.UserMapper">
+
+    <resultMap id="userResultMap" type="cn.edu.zust.se.model.User">
+        <result column="regist_time" property="registTime"/>
+    </resultMap>
+
+    <resultMap id="pictureResultMap" type="cn.edu.zust.se.model.Picture">
+        <result column="user_id" property="userId"/>
+        <result column="upload_time" property="uploadTime"/>
+        <result column="click_num" property="clickNum"/>
+    </resultMap>
+
+    <insert id="insertUser" parameterType="cn.edu.zust.se.model.User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="username != null">username,</if>
+            <if test="password != null">password,</if>
+            <if test="name != null">name,</if>
+            <if test="intro != null">intro,</if>
+            <if test="gender != null">gender,</if>
+            <if test="province != null">province,</if>
+            <if test="city != null">city,</if>
+            <if test="registTime != null">regist_time,</if>
+            <if test="type != null">type,</if>
+            <if test="email != null">email,</if>
+            <if test="mobile != null">mobile,</if>
+            <if test="qq != null">qq,</if>
+            <if test="status != null">status,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="username != null">#{username},</if>
+            <if test="password != null">#{password},</if>
+            <if test="name != null">#{name},</if>
+            <if test="intro != null">#{intro},</if>
+            <if test="gender != null">#{gender},</if>
+            <if test="province != null">#{province},</if>
+            <if test="city != null">#{city},</if>
+            <if test="registTime != null">#{registTime},</if>
+            <if test="type != null">#{type},</if>
+            <if test="email != null">#{email},</if>
+            <if test="mobile != null">#{mobile},</if>
+            <if test="qq != null">#{qq},</if>
+            <if test="status != null">#{status},</if>
+        </trim>
+    </insert>
+
+    <update id="updateUser" parameterType="cn.edu.zust.se.model.User">
+        UPDATE user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="intro != null">intro = #{intro},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="province != null">province = #{province},</if>
+            <if test="city != null">city = #{city},</if>
+            <if test="registTime != null">regist_time = #{registTime},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="mobile != null">mobile = #{mobile},</if>
+            <if test="qq != null">qq = #{qq},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deletePicturesByUserId">
+        DELETE FROM picture WHERE user_id = #{userId}
+    </delete>
+
+    <delete id="deleteConcernsByUserId">
+        DELETE FROM concern WHERE concerner_id = #{userId} OR concerned_id = #{userId}
+    </delete>
+
+    <delete id="deleteUserById">
+        DELETE FROM user WHERE id = #{userId}
+    </delete>
+
+    <select id="selectAllUsers" resultMap="userResultMap">
+        SELECT * FROM user ORDER BY id
+    </select>
+
+    <select id="selectUserById" resultMap="userResultMap">
+        SELECT * FROM user WHERE id = #{userId}
+    </select>
+
+    <insert id="insertPicture" parameterType="cn.edu.zust.se.model.Picture" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO picture
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="fname != null">fname,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="intro != null">intro,</if>
+            <if test="tags != null">tags,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="clickNum != null">click_num,</if>
+        </trim>
+        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="fname != null">#{fname},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="intro != null">#{intro},</if>
+            <if test="tags != null">#{tags},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="clickNum != null">#{clickNum},</if>
+        </trim>
+    </insert>
+
+    <select id="selectUserPictures" resultMap="pictureResultMap">
+        SELECT * FROM picture WHERE user_id = #{userId} LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectUserPicturesByTime" resultMap="pictureResultMap">
+        SELECT * FROM picture
+        WHERE user_id = #{userId}
+        <if test="start != null">
+            AND upload_time &gt;= #{start}
+        </if>
+        <if test="end != null">
+            AND upload_time &lt;= #{end}
+        </if>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <insert id="insertConcern" parameterType="cn.edu.zust.se.model.Concern">
+        INSERT INTO concern(concerner_id, concerned_id) VALUES(#{concernerId}, #{concernedId})
+    </insert>
+
+    <delete id="deleteConcern" parameterType="cn.edu.zust.se.model.Concern">
+        DELETE FROM concern WHERE concerner_id = #{concernerId} AND concerned_id = #{concernedId}
+    </delete>
+
+    <select id="selectFollows" resultMap="userResultMap">
+        SELECT u.* FROM user u JOIN concern c ON u.id = c.concerned_id WHERE c.concerner_id = #{userId}
+    </select>
+
+    <select id="selectFans" resultMap="userResultMap">
+        SELECT u.* FROM user u JOIN concern c ON u.id = c.concerner_id WHERE c.concerned_id = #{userId}
+    </select>
+
+    <select id="selectFollowPictures" resultMap="pictureResultMap">
+        SELECT p.* FROM picture p
+        JOIN concern c ON p.user_id = c.concerned_id
+        WHERE c.concerner_id = #{userId}
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectFollowPicturesByTime" resultMap="pictureResultMap">
+        SELECT p.* FROM picture p
+        JOIN concern c ON p.user_id = c.concerned_id
+        WHERE c.concerner_id = #{userId}
+        <if test="start != null">
+            AND p.upload_time &gt;= #{start}
+        </if>
+        <if test="end != null">
+            AND p.upload_time &lt;= #{end}
+        </if>
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+    <select id="selectBigV" resultMap="userResultMap">
+        SELECT u.* FROM user u
+        LEFT JOIN concern c ON u.id = c.concerned_id
+        GROUP BY u.id
+        ORDER BY COUNT(c.concerner_id) DESC
+        LIMIT 10
+    </select>
+
+    <select id="findUsersByName" resultMap="userResultMap">
+        SELECT * FROM user WHERE username LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <select id="findPictureByName" resultMap="pictureResultMap">
+        SELECT * FROM picture WHERE name LIKE CONCAT('%', #{name}, '%')
+    </select>
+
+    <select id="findPictureByTag" resultMap="pictureResultMap">
+        SELECT * FROM picture WHERE tags LIKE CONCAT('%', #{tag}, '%')
+    </select>
+
+    <select id="selectRecentPictures" resultMap="pictureResultMap">
+        SELECT * FROM picture ORDER BY upload_time DESC LIMIT #{offset}, #{pageSize}
+    </select>
+</mapper>
